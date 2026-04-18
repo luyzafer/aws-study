@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AWS AI Study">
+<meta name="theme-color" content="#0f1117">
+<title>AWS AI Practitioner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232736;
+    --border: #2e3347;
+    --aws-orange: #FF9900;
+    --aws-blue: #232F3E;
+    --accent: #FF9900;
+    --accent2: #4fc3f7;
+    --success: #4caf87;
+    --fail: #ef5350;
+    --text: #e8eaf0;
+    --text-muted: #8892a4;
+    --card-h: 380px;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #1a1d27 0%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--aws-orange);
+    letter-spacing: 1px;
+  }
+
+  .progress-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .progress-pill span { color: var(--aws-orange); }
+
+  /* ── NAV TABS ── */
+  .nav {
+    display: flex;
+    gap: 4px;
+    padding: 12px 20px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 57px;
+    z-index: 99;
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 10px 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-btn.active {
+    color: var(--aws-orange);
+    border-bottom-color: var(--aws-orange);
+  }
+
+  /* ── VIEWS ── */
+  .view { display: none; padding: 20px; }
+  .view.active { display: block; }
+
+  /* ── FLASHCARD MODE ── */
+  .fc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .category-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    color: var(--aws-orange);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    margin-bottom: 16px;
+    overflow-x: auto;
+    display: flex;
+    gap: 8px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .filter-chip.active {
+    background: var(--aws-orange);
+    border-color: var(--aws-orange);
+    color: #000;
+    font-weight: 600;
+  }
+
+  /* THE CARD */
+  .card-scene {
+    perspective: 1200px;
+    height: var(--card-h);
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .card-front {
+    background: linear-gradient(145deg, #1e2235 0%, #181b28 100%);
+  }
+
+  .card-back {
+    background: linear-gradient(145deg, #1a2635 0%, #101820 100%);
+    border-color: rgba(79, 195, 247, 0.2);
+    transform: rotateY(180deg);
+  }
+
+  .card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-front .card-label { color: var(--aws-orange); }
+  .card-back .card-label { color: var(--accent2); }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.3;
+  }
+
+  .card-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-q {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--text);
+  }
+
+  .card-a {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    overflow-y: auto;
+    max-height: 260px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .card-a strong, .card-a b { color: var(--accent2); }
+
+  .card-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tap-icon { font-size: 16px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+  /* ACTION BUTTONS */
+  .action-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .action-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-fail {
+    background: rgba(239, 83, 80, 0.15);
+    border: 1px solid rgba(239, 83, 80, 0.4);
+    color: var(--fail);
+  }
+  .btn-fail:active { background: rgba(239, 83, 80, 0.3); }
+
+  .btn-pass {
+    background: rgba(76, 175, 135, 0.15);
+    border: 1px solid rgba(76, 175, 135, 0.4);
+    color: var(--success);
+  }
+  .btn-pass:active { background: rgba(76, 175, 135, 0.3); }
+
+  .btn-flip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-next {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+  .btn-next:active { background: var(--surface); }
+
+  /* PROGRESS BAR */
+  .session-progress {
+    background: var(--surface2);
+    border-radius: 6px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .session-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--aws-orange), #ffb84d);
+    border-radius: 6px;
+    transition: width 0.4s ease;
+  }
+
+  .session-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-pass { color: var(--success); }
+  .stat-fail { color: var(--fail); }
+
+  /* ── STUDY GUIDE ── */
+  .guide-section {
+    margin-bottom: 20px;
+  }
+
+  .section-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .section-header:active { background: var(--surface2); }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--aws-orange);
+    background: rgba(255, 153, 0, 0.1);
+    border: 1px solid rgba(255, 153, 0, 0.3);
+    border-radius: 6px;
+    padding: 2px 8px;
+  }
+
+  .chevron {
+    color: var(--text-muted);
+    font-size: 12px;
+    transition: transform 0.3s;
+  }
+  .chevron.open { transform: rotate(180deg); }
+
+  .section-body {
+    display: none;
+    margin-top: 8px;
+  }
+  .section-body.open { display: block; }
+
+  /* TABLE */
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .guide-table th {
+    background: var(--surface2);
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    color: var(--aws-orange);
+    font-family: 'Space Mono', monospace;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+
+  .guide-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(46, 51, 71, 0.5);
+    vertical-align: top;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .guide-table tr:last-child td { border-bottom: none; }
+  .guide-table tr:nth-child(even) td { background: rgba(26, 29, 39, 0.4); }
+
+  .kw {
+    font-size: 10px;
+    color: var(--accent2);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .service-name {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .category-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  /* QUICK RULES */
+  .rules-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rule-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .rule-cue {
+    color: var(--text-muted);
+    font-size: 12px;
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .rule-cue em {
+    font-style: normal;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .rule-arrow {
+    color: var(--aws-orange);
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .rule-answer {
+    font-weight: 600;
+    color: var(--accent2);
+    font-size: 12px;
+    flex: 1.2;
+    line-height: 1.5;
+  }
+
+  /* SCORE VIEW */
+  .score-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .score-screen.show { display: flex; }
+  .score-screen.show ~ .fc-main { display: none; }
+
+  .score-ring {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    background: var(--surface);
+    position: relative;
+  }
+
+  .score-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--aws-orange);
+  }
+
+  .score-label { font-size: 12px; color: var(--text-muted); }
+
+  .score-detail {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .score-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .score-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .score-stat-label { font-size: 12px; color: var(--text-muted); }
+
+  .restart-btn {
+    background: var(--aws-orange);
+    color: #000;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 12px;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .review-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  /* PARAM TABLE (inference) */
+  .param-row { cursor: pointer; }
+  .param-detail {
+    display: none;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .param-detail.show { display: block; }
+
+  /* STUDY GUIDE SEARCH */
+  .search-bar {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 11px 40px 11px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--aws-orange); }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  .search-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 16px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* SWIPE HINT overlay */
+  .swipe-hint {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    font-size: 36px;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .swipe-hint.left { background: rgba(239, 83, 80, 0.15); }
+  .swipe-hint.right { background: rgba(76, 175, 135, 0.15); }
+
+  .section-body .text-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .text-block strong { color: var(--aws-orange); }
+  .text-block .highlight { color: var(--accent2); }
+
+  /* Limitation cards */
+  .limit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .limit-card {
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .limit-card.real {
+    background: rgba(76, 175, 135, 0.1);
+    border: 1px solid rgba(76, 175, 135, 0.3);
+  }
+
+  .limit-card.not {
+    background: rgba(239, 83, 80, 0.1);
+    border: 1px solid rgba(239, 83, 80, 0.3);
+  }
+
+  .limit-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+
+  .limit-card.real .limit-label { color: var(--success); }
+  .limit-card.not .limit-label { color: var(--fail); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">☁ AWS AI</div>
+    <div class="progress-pill" id="globalProgress"><span id="gpLearned">0</span> / <span id="gpTotal">0</span> aprendidas</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchView('flashcards')">🃏 Flash Cards</button>
+  <button class="nav-btn" onclick="switchView('guide')">📋 Servicios</button>
+  <button class="nav-btn" onclick="switchView('rules')">⚡ Reglas</button>
+  <button class="nav-btn" onclick="switchView('concepts')">🧠 Conceptos</button>
+</div>
+
+<!-- ══════════════════════════════════════
+     VIEW 1 — FLASHCARDS
+══════════════════════════════════════ -->
+<div id="view-flashcards" class="view active">
+
+  <!-- Score Screen -->
+  <div class="score-screen" id="scoreScreen">
+    <div class="score-ring">
+      <div class="score-pct" id="scorePct">0%</div>
+      <div class="score-label">score</div>
+    </div>
+    <div class="score-detail">
+      <div class="score-stat">
+        <div class="score-num stat-pass" id="scorePass">0</div>
+        <div class="score-stat-label">✓ Sí</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-num stat-fail" id="scoreFail">0</div>
+        <div class="score-stat-label">✗ No</div>
+      </div>
+      <div class="score-stat">
+        <div class="score-num" id="scoreTotal">0</div>
+        <div class="score-stat-label">Total</div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restartSession()">🔄 Otra vez</button>
+    <button class="review-btn" onclick="reviewFailed()">📚 Repasar fallidas</button>
+  </div>
+
+  <div class="fc-main" id="fcMain">
+    <!-- Category filter -->
+    <div class="filter-bar" id="filterBar"></div>
+
+    <div class="fc-meta">
+      <div class="category-badge" id="currentCat">—</div>
+      <div class="card-counter" id="cardCounter">0/0</div>
+    </div>
+
+    <!-- Session progress -->
+    <div class="session-progress">
+      <div class="session-bar" id="sessionBar" style="width:0%"></div>
+    </div>
+    <div class="session-stats">
+      <span><span class="stat-pass" id="statPass">0</span> ✓</span>
+      <span id="statRemain">0 restantes</span>
+      <span><span class="stat-fail" id="statFail">0</span> ✗</span>
+    </div>
+
+    <br>
+
+    <!-- Card -->
+    <div class="card-scene" id="cardScene" onclick="flipCard()">
+      <div class="card-inner" id="cardInner">
+        <div class="card-face card-front">
+          <div class="swipe-hint left" id="swipeLeft">✗</div>
+          <div class="swipe-hint right" id="swipeRight">✓</div>
+          <div class="card-label">PREGUNTA</div>
+          <div class="card-content">
+            <div class="card-q" id="cardQ">Cargando...</div>
+          </div>
+          <div class="card-hint"><span class="tap-icon">👆</span> Toca para ver la respuesta</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-label">RESPUESTA</div>
+          <div class="card-content" style="display:block">
+            <div class="card-a" id="cardA"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-row" id="actionRow">
+      <button class="action-btn btn-fail" onclick="markCard(false)">✗ No lo sé</button>
+      <button class="action-btn btn-pass" onclick="markCard(true)">✓ Lo sé</button>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-next" onclick="prevCard()">← Anterior</button>
+      <button class="btn-next" onclick="nextCard()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     VIEW 2 — SERVICES GUIDE
+══════════════════════════════════════ -->
+<div id="view-guide" class="view">
+  <div class="search-bar">
+    <input type="text" class="search-input" placeholder="Buscar servicio..." id="serviceSearch" oninput="filterServices()">
+    <span class="search-icon">🔍</span>
+  </div>
+
+  <div id="servicesContainer"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     VIEW 3 — QUICK RULES
+══════════════════════════════════════ -->
+<div id="view-rules" class="view">
+  <div class="search-bar">
+    <input type="text" class="search-input" placeholder="Buscar regla..." id="ruleSearch" oninput="filterRules()">
+    <span class="search-icon">🔍</span>
+  </div>
+  <div class="rules-grid" id="rulesGrid"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     VIEW 4 — CONCEPTS (tables)
+══════════════════════════════════════ -->
+<div id="view-concepts" class="view">
+  <div id="conceptsContainer"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════
+
+const FLASHCARDS = [
+  // ── Conceptos Fundamentales
+  { cat: "Fundamentos GenAI", q: "What is generative AI?", a: "A subset of deep learning and traditional ML. A general-purpose technology used for multiple purposes to generate new original content, rather than just finding or classifying existing data." },
+  { cat: "Fundamentos GenAI", q: "What is a prompt?", a: "The text or input that you pass into the model. It can include instructions, context, and constraints to accomplish a given task." },
+  { cat: "Fundamentos GenAI", q: "What is inference?", a: "The process of using a trained model with new data to make predictions and conclusions." },
+  { cat: "Fundamentos GenAI", q: "What is a vector?", a: "A list of numbers and that location in a space. Vectors represent data (text, images) mathematically so AI models can process and compare them." },
+  // ── Servicios AWS
+  { cat: "Servicios AWS", q: "Which AWS services can be used for summarization and translation?", a: "Amazon Comprehend (text summarization) and Amazon Translate (machine translation). Both provide pre-trained models." },
+  { cat: "Servicios AWS", q: "Which AWS services help build search and recommendation apps?", a: "• Amazon Kendra: uses NLP and ML to understand queries and rank results from multiple data sources.\n• Amazon Personalize: builds real-time recommendation systems." },
+  { cat: "Servicios AWS", q: "What are enterprise-level generative AI application examples?", a: "Content creation and analysis, process automation, and decision support across HR, sales, customer service, and operations." },
+  { cat: "Servicios AWS", q: "What are AWS tools for data and model selection in the FM lifecycle?", a: "• Amazon S3 / EFS: store and manage large datasets.\n• AWS Glue & SageMaker Processing: clean and prepare data.\n• Amazon SageMaker: select, train, and evaluate foundation models." },
+  // ── Casos de Uso
+  { cat: "Casos de Uso", q: "What are generative AI use cases for HR and recruiting?", a: "• Automate hiring (write job descriptions, screen resumes, schedule interviews).\n• Generate onboarding materials.\n• Summarize employee feedback." },
+  { cat: "Casos de Uso", q: "What are generative AI use cases for sales and marketing?", a: "• Create targeted marketing content (product descriptions, ad copy, social posts).\n• Generate and qualify leads.\n• Personalize customer outreach at scale." },
+  { cat: "Casos de Uso", q: "What are generative AI use cases for customer service?", a: "• Power chatbots and virtual agents (inquiries, complaints, feedback).\n• Automatically summarize and route support tickets.\n• Generate suggested responses for agents." },
+  // ── Tipos de Modelos
+  { cat: "Tipos de Modelos", q: "What is a sequence-to-sequence model?", a: "Uses both encoder and decoder parts of the transformer architecture. Takes a sequence as input and produces a different sequence as output (e.g., translation, summarization)." },
+  { cat: "Tipos de Modelos", q: "What are transformer-based models?", a: "Models that use attention mechanisms to model relationships between elements in a sequence. Parallelizable and handle long-range dependencies better than RNNs. Foundation of modern LLMs." },
+  { cat: "Tipos de Modelos", q: "What is an LLM (Large Language Model)?", a: "Text-only model. Input and output are text.\nExamples: GPT-4, Claude, Amazon Titan." },
+  { cat: "Tipos de Modelos", q: "What is a Diffusion model?", a: "Generates images, audio, or video starting from random noise and refining it progressively.\nExamples: Stable Diffusion, Whisper." },
+  { cat: "Tipos de Modelos", q: "What is a multimodal model?", a: "Combines multiple data types (text + image + audio) as both input and output.\nExamples: GPT-4o, Gemini." },
+  { cat: "Tipos de Modelos", q: "What are traditional NLP models?", a: "Smaller, task-specific models for: sentiment analysis, text classification, entity extraction. Different from general-purpose LLMs." },
+  // ── Servicios Identificación
+  { cat: "Servicios AWS IDs", q: "¿Qué es Amazon Q Developer?", a: "Coding companion de AWS. Provee sugerencias de código en tiempo real dentro de IDEs y SageMaker Studio." },
+  { cat: "Servicios AWS IDs", q: "¿Qué es PartyRock?", a: "Playground de AWS para crear apps generativas sin escribir código. Usa Foundation Models de Bedrock." },
+  { cat: "Servicios AWS IDs", q: "¿Qué es AWS Inferentia?", a: "Chip de hardware en EC2 diseñado para correr modelos de ML a bajo costo (inference). No es un servicio de AI — es hardware." },
+  { cat: "Servicios AWS IDs", q: "¿Qué es Amazon Bedrock?", a: "Plataforma fully managed de AWS que da acceso a múltiples Foundation Models (FMs) via API, sin manejar infraestructura." },
+  { cat: "Servicios AWS IDs", q: "¿Qué es Amazon Titan?", a: "FM propio de AWS disponible en Bedrock. Fully managed y ofrece protección legal (indemnification) contra infracción de derechos de autor." },
+  { cat: "Servicios AWS IDs", q: "¿Qué es SageMaker JumpStart?", a: "Hub de modelos pre-entrenados en SageMaker. Requiere que tú manejes la infraestructura, a diferencia de Bedrock." },
+  { cat: "Servicios AWS IDs", q: "¿Cuándo usarías Bedrock vs SageMaker AI?", a: "• Bedrock: acceso a FMs via API, fully managed, sin código de infraestructura.\n• SageMaker AI: entrenas y despliegas modelos custom con notebooks y más control." },
+  { cat: "Servicios AWS IDs", q: "¿Cuál servicio AWS ofrece infringement protection?", a: "Amazon Titan en Bedrock. AWS ofrece indemnización legal si el modelo genera contenido que infringe derechos de autor." },
+  // ── In-Context Learning
+  { cat: "In-Context Learning", q: "¿Qué es Zero-shot prompting?", a: "Dar 0 ejemplos al modelo. El modelo generaliza desde su entrenamiento. Útil cuando no tienes datos etiquetados o necesitas respuestas generales." },
+  { cat: "In-Context Learning", q: "¿Qué es Single-shot (one-shot) prompting?", a: "Dar 1 solo ejemplo en el prompt. Útil cuando los datos son muy limitados pero un ejemplo define bien el concepto esperado." },
+  { cat: "In-Context Learning", q: "¿Qué es Few-shot prompting?", a: "Dar entre 2 y 10 ejemplos en el prompt. Útil cuando tienes múltiples clases con datos limitados y quieres guiar el formato de respuesta." },
+  { cat: "In-Context Learning", q: "Una pregunta menciona 3 ejemplos en el prompt. ¿Qué tipo de prompting es?", a: "Few-shot prompting.\n\nPista clave: cuenta los ejemplos.\n0 = zero-shot | 1 = single-shot | 2–10 = few-shot" },
+  // ── Problemas
+  { cat: "Problemas de AI", q: "¿Qué es hallucination en AI?", a: "Cuando el modelo genera respuestas que no tienen sentido en el contexto del prompt — inventa información de forma convincente pero incorrecta." },
+  { cat: "Problemas de AI", q: "¿Qué es overfitting?", a: "Modelo que funciona bien con datos de entrenamiento pero falla con datos nuevos. Aprendió 'de memoria' en vez de generalizar." },
+  { cat: "Problemas de AI", q: "¿Qué es underfitting?", a: "Modelo demasiado simple que falla tanto en entrenamiento como con datos nuevos. No captó los patrones necesarios." },
+  { cat: "Problemas de AI", q: "¿Qué es bias en AI?", a: "Cuando el modelo discrimina o favorece a personas o grupos basado en patrones sesgados en los datos de entrenamiento." },
+  { cat: "Problemas de AI", q: "¿Diferencia entre hallucination, overfitting y bias?", a: "• Hallucination: problema de coherencia (inventa respuestas).\n• Overfitting/Underfitting: problema de rendimiento (generalización).\n• Bias: problema de discriminación (datos sesgados)." },
+  // ── Servicios Casos Específicos
+  { cat: "Servicios Específicos", q: "BI reports with natural language queries, no coding required. ¿Qué servicio usas?", a: "Amazon Q in QuickSight — integra AI con QuickSight (BI tool). Genera charts y reportes desde preguntas en lenguaje natural, sin código." },
+  { cat: "Servicios Específicos", q: "Internal company documents chatbot, confidential. ¿Qué servicio?", a: "Amazon Q Business — generative AI chatbot sobre documentos internos de la empresa." },
+  { cat: "Servicios Específicos", q: "Voice recordings → text. ¿Qué servicio?", a: "Amazon Transcribe — convierte audio/voz en texto (speech-to-text)." },
+  { cat: "Servicios Específicos", q: "Text → speech with least operational overhead. ¿Qué servicio?", a: "Amazon Polly — fully managed text-to-speech. Solo llamas el API, devuelve audio natural." },
+  { cat: "Servicios Específicos", q: "Detect harmful images and video content, least effort. ¿Qué servicio?", a: "Amazon Rekognition — detecta contenido inapropiado, violento o explícito en imágenes y videos. Fully managed." },
+  { cat: "Servicios Específicos", q: "ML loan approval predictions validated by human review. ¿Qué servicio?", a: "Amazon Augmented AI (A2I) — agrega revisión humana cuando el modelo no tiene suficiente confianza." },
+  { cat: "Servicios Específicos", q: "Group customers into segments based on purchase data. ¿ML technique?", a: "Clustering — unsupervised learning. No hay labels predefinidas; el modelo descubre grupos naturales. Ejemplo: K-Means." },
+  // ── Dominio 3
+  { cat: "Dominio 3 — FM", q: "What is RAG?", a: "Retrieval-Augmented Generation — conecta el modelo a una base de datos externa en inference time para reducir hallucinations y proveer información actualizada." },
+  { cat: "Dominio 3 — FM", q: "What problem does RAG solve?", a: "✅ Outdated knowledge — conecta el modelo a datos externos actualizados sin reentrenar.\n✅ Hallucinations — ancla las respuestas en datos reales (grounding).\n\nConcepto clave: Grounding = anclar respuestas en datos reales." },
+  { cat: "Dominio 3 — FM", q: "Which AWS service provides fully managed RAG?", a: "Knowledge Bases for Amazon Bedrock.\n❌ Bedrock Agents — para tareas autónomas multi-step, no solo RAG.\n❌ OpenSearch — es la capa de storage, no la solución RAG completa." },
+  { cat: "Dominio 3 — FM", q: "FMs can't complete real-world tasks like booking flights. What enables this?", a: "Bedrock Agents — orquestan workflows multi-step, llaman APIs externas, se conectan a knowledge bases.\n\nPista: FM = cerebro (piensa). Agent = cuerpo (actúa)." },
+  { cat: "Dominio 3 — FM", q: "What are the main prompt engineering security risks?", a: "• Prompt Injection: input malicioso manipula un prompt confiable.\n• Jailbreaking: bypass de safety guardrails.\n• Hijacking: reemplaza instrucciones originales con instrucciones maliciosas.\n• Poisoning: instrucciones dañinas en emails, páginas web, mensajes." },
+  { cat: "Dominio 3 — FM", q: "Which prompt technique is best for complex logic and math?", a: "Chain-of-thought — pide al modelo razonar paso a paso.\n\nPista: 'step by step', 'reasoning', 'complex math' → Chain-of-thought." },
+  { cat: "Dominio 3 — FM", q: "Fine-tuning on a single task causes the model to forget other tasks. What is this?", a: "Catastrophic Forgetting.\nSolución: Multitask fine-tuning — entrenar en múltiples tareas simultáneamente." },
+  { cat: "Dominio 3 — FM", q: "What is the most efficient fine-tuning technique that freezes original weights?", a: "PEFT / LoRA — congela pesos originales, entrena solo pequeñas capas adaptadoras.\n\nPista: PEFT/LoRA = capas adaptadoras. ReFT = representaciones. Ambas congelan el modelo base." },
+  { cat: "Dominio 3 — FM", q: "Fine-tuning to learn industry jargon and specialized terminology. What is this?", a: "Domain Adaptation Fine-tuning.\n\nPista: 'industry jargon', 'technical terms', 'domain-specific language' → Domain Adaptation." },
+  { cat: "Dominio 3 — FM", q: "What are strategies to reduce inference latency?", a: "• Reduce model size.\n• More concise prompts — menos tokens.\n• Reduce RAG snippets.\n• Stop sequences — limitar longitud de respuesta." },
+  // ── Dominio 1
+  { cat: "Dominio 1 — ML", q: "A company needs to explain why an ML prediction was made. Which stage?", a: "Model Explainability stage.\n• Técnicas: SHAP values, LIME.\n• En AWS: SageMaker Clarify genera explicaciones y detecta bias." },
+  { cat: "Dominio 1 — ML", q: "Which TWO statements describe ML?", a: "✅ ML systems learn from data to improve over time without being explicitly programmed.\n✅ ML models identify patterns in data to make predictions or decisions.\n❌ ML always requires labeled data — falso, unsupervised no requiere labels." },
+  { cat: "Dominio 1 — ML", q: "Binary classification use case example.", a: "ML to help sales reps decide whether to make a proposal for a customer (yes/no).\n\nPista: decisión binaria (sí/no, aprobar/rechazar) = binary classification." },
+  { cat: "Dominio 1 — ML", q: "Which ML type trains a model to maximize cumulative reward?", a: "Reinforcement Learning (RL).\nUn agente aprende tomando acciones y recibe recompensas o penalizaciones.\n\nPista: 'reward', 'environment', 'maximize' = Reinforcement Learning." },
+  { cat: "Dominio 1 — ML", q: "A company wants to predict sales prices based on location, size, and age. What ML type?", a: "Regression — supervised learning.\nPredice un valor numérico continuo (el precio).\n\nPista: predecir un número continuo (precio, salario) = regression." },
+  { cat: "Dominio 1 — ML", q: "Monitor a computer vision model and detect drift in production. What service?", a: "Amazon SageMaker Model Monitor.\nMonitorea modelos en producción continuamente.\nDetecta data drift y model drift.\n\nPista: 'monitor + detect drift in production' → SageMaker Model Monitor." },
+  { cat: "Dominio 1 — ML", q: "What is a primary goal of model training?", a: "Minimizar la función de pérdida (loss function) — reducir la diferencia entre predicciones y valores reales.\nEl modelo ajusta sus parámetros (weights) iterativamente." },
+  { cat: "Dominio 1 — ML", q: "Data already collected for a text classification pipeline. What is the NEXT step?", a: "Data preprocessing / Feature engineering.\n\nPipeline ML: Collect → Preprocess → Feature engineering → Train → Evaluate → Deploy → Monitor." },
+  // ── JumpStart & Embeddings
+  { cat: "JumpStart & Embeddings", q: "Deploy, fine-tune y evaluate un FM de Hugging Face, least operational overhead. ¿Qué usas?", a: "Amazon SageMaker JumpStart — hub con cientos de modelos open source de Hugging Face ya disponibles." },
+  { cat: "JumpStart & Embeddings", q: "Pista clave: ¿cuándo elegir SageMaker JumpStart?", a: "Cuando la pregunta mencione Hugging Face o modelos open source → SageMaker JumpStart." },
+  { cat: "JumpStart & Embeddings", q: "¿Qué son los embeddings?", a: "Representaciones numéricas (vectores) de datos (texto, imágenes, audio) que capturan relaciones semánticas. Permiten búsqueda semántica y comparación de similitud." },
+  { cat: "JumpStart & Embeddings", q: "Semantic search dentro de PDFs con imágenes — ¿qué técnica usas?", a: "Embeddings — transforma cualquier tipo de dato (texto, imágenes, audio) en vectores que capturan relaciones semánticas. AWS ofrece Amazon Titan Embeddings." },
+  { cat: "JumpStart & Embeddings", q: "¿Cuál es el servicio de embeddings de AWS?", a: "Amazon Titan Embeddings — disponible en Bedrock. Transforma texto e imágenes en vectores para búsqueda semántica y RAG." },
+  { cat: "JumpStart & Embeddings", q: "Match each AWS data preparation service to its purpose.", a: "• Detect bias → SageMaker Clarify\n• Label data → SageMaker Ground Truth\n• Store ML features → SageMaker Feature Store\n• Serverless data prep → AWS Glue\n• Low-code data prep → SageMaker Canvas\n• Data prep at scale → SageMaker Studio + Amazon EMR" },
+  { cat: "JumpStart & Embeddings", q: "Match each evaluation metric to its ML task.", a: "• Summarization → ROUGE\n• Translation → BLEU\n• Hallucinations/faithfulness → BERTscore\n• Object detection → MAP\n• Regression → RMSE o MAE\n\nPista: Accuracy NO para datasets desbalanceados." },
+  { cat: "JumpStart & Embeddings", q: "Match each benchmark to its purpose.", a: "• NLP tasks → GLUE / SuperGLUE\n• Broad knowledge → MMLU\n• Tasks beyond capabilities → BIG-bench\n• Model transparency → HELM" },
+];
+
+const SERVICES = [
+  { cat: "Foundation Models", name: "Amazon Bedrock", what: "Access to multiple FMs via API, fully managed", kw: "access to FMs, no infrastructure, pay-per-token, least overhead + FMs" },
+  { cat: "Foundation Models", name: "Amazon Titan", what: "AWS-native FM, general purpose text generation", kw: "AWS native FM, text generation, infringement protection, Titan Embeddings" },
+  { cat: "Foundation Models", name: "SageMaker JumpStart", what: "Open source model hub — deploy and fine-tune FMs", kw: "Hugging Face, open source models, fine-tune FM, model hub" },
+  { cat: "Foundation Models", name: "SageMaker AI", what: "Build, train, and deploy custom ML models", kw: "custom model, notebook environment, write code, train your own model" },
+  { cat: "Foundation Models", name: "SageMaker Autopilot", what: "Automates creation, training and tuning of ML models", kw: "automate ML, no ML expertise, automatic model creation" },
+  { cat: "Foundation Models", name: "PartyRock", what: "No-code playground to build generative AI apps", kw: "no code, playground, experiment, build apps without coding" },
+  { cat: "Assistants", name: "Amazon Q Business", what: "Generative AI chatbot over internal company documents", kw: "internal documents, company data, employee questions, confidential" },
+  { cat: "Assistants", name: "Amazon Q Developer", what: "Real-time code suggestions in IDEs and SageMaker Studio", kw: "code suggestions, coding companion, SageMaker Studio, IDE" },
+  { cat: "Assistants", name: "Amazon Q in QuickSight", what: "BI reports via natural language, no code required", kw: "BI reports, natural language queries, charts, no coding" },
+  { cat: "Assistants", name: "Bedrock Agents", what: "Autonomous multi-step workflows connecting FMs to external systems", kw: "autonomous tasks, multi-step workflows, call external APIs, agentic" },
+  { cat: "Assistants", name: "Knowledge Bases for Bedrock", what: "Fully managed RAG — connects FMs to company data", kw: "fully managed RAG, company data, reduce hallucinations, grounding" },
+  { cat: "Pre-built AI", name: "Amazon Polly", what: "Text → Speech (text-to-speech)", kw: "text to speech, audio generation, lifelike speech, voice output" },
+  { cat: "Pre-built AI", name: "Amazon Transcribe", what: "Speech → Text (speech-to-text)", kw: "speech to text, transcription, audio to text" },
+  { cat: "Pre-built AI", name: "Amazon Lex", what: "Build conversational chatbots using voice and text", kw: "conversational interface, voice and text, intent recognition, chatbot builder" },
+  { cat: "Pre-built AI", name: "Amazon Comprehend", what: "Analyze text: sentiment, entities, key phrases, PII", kw: "sentiment analysis, entity extraction, key phrases, PII detection" },
+  { cat: "Pre-built AI", name: "Amazon Translate", what: "Language translation between languages", kw: "language translation, multilingual" },
+  { cat: "Pre-built AI", name: "Amazon Rekognition", what: "Image and video analysis", kw: "image analysis, facial recognition, object detection, video analysis" },
+  { cat: "Pre-built AI", name: "Amazon Personalize", what: "Personalized product and content recommendations", kw: "product recommendations, personalized content, customer data" },
+  { cat: "Pre-built AI", name: "Amazon A2I", what: "Human review of ML predictions", kw: "human review, human in the loop, review ML predictions, low confidence" },
+  { cat: "Pre-built AI", name: "Amazon OpenSearch", what: "Vector database for RAG and semantic search", kw: "RAG, semantic search, vector storage, low latency search" },
+  { cat: "Hardware", name: "AWS Inferentia", what: "Specialized chip for running models in production (inference)", kw: "low cost inference, EC2 accelerator, high performance inference" },
+  { cat: "Hardware", name: "AWS Trainium", what: "Specialized chip for training ML models", kw: "model training chip, training accelerator" },
+  { cat: "Hardware", name: "AWS Nitro System", what: "EC2 infrastructure security — zero unauthorized access", kw: "zero unauthorized access, workload security, EC2 security" },
+  { cat: "Data Prep", name: "SageMaker Canvas", what: "Low-code ML data preparation workflows", kw: "low-code data prep, no code ML, visual data flows" },
+  { cat: "Data Prep", name: "SageMaker Clarify", what: "Detect bias in training data and evaluate LLMs", kw: "detect bias, imbalanced data, labeling bias, gender race age" },
+  { cat: "Data Prep", name: "SageMaker Ground Truth", what: "Manage human labeling workflows for training datasets", kw: "label training data, data labeling, human annotation" },
+  { cat: "Data Prep", name: "SageMaker Feature Store", what: "Centralized repository to store and discover ML features", kw: "feature discovery, feature storage, centralized repository" },
+  { cat: "Data Prep", name: "AWS Glue", what: "Serverless data preparation — ETL from multiple sources", kw: "serverless data prep, Apache Spark, ETL, aggregate transform" },
+  { cat: "Data Prep", name: "SageMaker Model Monitor", what: "Monitor production models and detect drift/degradation", kw: "monitor production, detect drift, model degradation, continuous monitoring" },
+];
+
+const QUICK_RULES = [
+  ["Hugging Face / open source models", "SageMaker JumpStart"],
+  ["Custom model / deploy your own LLM", "SageMaker AI"],
+  ["No infrastructure + explore FMs + least overhead", "Amazon Bedrock"],
+  ["No infrastructure + infringement protection", "Amazon Titan in Bedrock"],
+  ["Internal company docs + chatbot + confidential", "Amazon Q Business"],
+  ["BI reports + natural language + no code", "Amazon Q in QuickSight"],
+  ["Code suggestions + IDE + SageMaker Studio", "Amazon Q Developer"],
+  ["Text to speech / audio generation", "Amazon Polly"],
+  ["Speech to text / voice recordings", "Amazon Transcribe"],
+  ["Conversational interface + voice and text", "Amazon Lex"],
+  ["Sentiment / entities / PII / NLP insights", "Amazon Comprehend"],
+  ["Product recommendations + personalized", "Amazon Personalize"],
+  ["Human review + low confidence predictions", "Amazon A2I"],
+  ["Image / video content detection", "Amazon Rekognition"],
+  ["Semantic search + any data type (images, text)", "Amazon Titan Embeddings"],
+  ["Training chip (low cost)", "AWS Trainium"],
+  ["Inference chip (low cost)", "AWS Inferentia"],
+  ["EC2 workload security, zero unauthorized access", "AWS Nitro System"],
+  ["Responses don't make sense based on prompt", "Hallucination"],
+  ["Model good on training, bad on new data", "Overfitting"],
+  ["Model poor on both training and new data", "Underfitting"],
+  ["Model discriminates against groups", "Bias"],
+  ["Detect bias in training data", "SageMaker Clarify"],
+  ["Label training data", "SageMaker Ground Truth"],
+  ["Store and discover ML features", "SageMaker Feature Store"],
+  ["Serverless data preparation / ETL", "AWS Glue"],
+  ["Automate ML model creation with no ML expertise", "SageMaker Autopilot"],
+  ["Evaluate faithfulness / hallucinations in text generation", "BERTscore"],
+  ["Evaluate summarization quality", "ROUGE"],
+  ["Evaluate translation quality", "BLEU"],
+  ["Benchmark: generalize across NLP tasks", "GLUE / SuperGLUE"],
+  ["Benchmark: broad knowledge (history, law, science)", "MMLU"],
+  ["Benchmark: tasks beyond current model capabilities", "BIG-bench"],
+  ["Benchmark: model transparency + which model for which task", "HELM"],
+  ["RAG + vector search + low latency", "Amazon OpenSearch Service"],
+  ["Vector storage in relational DB", "RDS PostgreSQL + pgvector"],
+  ["Fully managed RAG connecting FMs to company data", "Knowledge Bases for Amazon Bedrock"],
+  ["Multi-step autonomous tasks + call external APIs", "Bedrock Agents"],
+  ["Interpretability required → avoid FMs", "Linear regression or decision trees"],
+  ["Reusable prompt structure + adaptable for different tasks", "Prompt Templates"],
+  ["Remove unwanted noise / avoid elements in image generation", "Negative Prompting"],
+  ["Break down complex tasks + show intermediate steps", "Chain-of-thought"],
+  ["Multiple reasoning paths / branches", "Tree-of-thought"],
+  ["No examples in prompt", "Zero-shot"],
+  ["1 example in prompt", "Single-shot"],
+  ["2-10 examples in prompt", "Few-shot"],
+  ["Large labeled dataset + specific task + smallest prompt size", "Instruction-based Fine-tuning"],
+  ["Unlabeled domain data + improve domain knowledge", "Continued Pre-training"],
+  ["Freeze original weights + small adaptor layers", "PEFT / LoRA"],
+  ["Multi-task to prevent forgetting previous tasks", "Multitask Fine-tuning"],
+  ["Measure LLM output stability with small input changes", "Semantic Robustness"],
+  ["Control output length and when model stops", "Inference Parameters (Stop Sequences)"],
+  ["Key-value / gaming / mobile fast lookups", "DynamoDB"],
+  ["In-memory caching / session data", "ElastiCache"],
+  ["Monitor + detect drift in production model", "SageMaker Model Monitor"],
+  ["Deploy, fine-tune, evaluate Hugging Face model", "SageMaker JumpStart"],
+  ["No code, playground, experiment with GenAI", "PartyRock"],
+];
+
+// ══════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════
+let deck = [...FLASHCARDS];
+let currentIdx = 0;
+let sessionPass = 0;
+let sessionFail = 0;
+let marked = new Set();
+let failedCards = [];
+let isReviewMode = false;
+let activeCategory = 'all';
+let isFlipped = false;
+
+// Persistent progress
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem('awsStudyProgress') || '{}'); } catch { return {}; }
+}
+function saveProgress(id, knew) {
+  const p = loadProgress();
+  p[id] = knew;
+  try { localStorage.setItem('awsStudyProgress', JSON.stringify(p)); } catch {}
+}
+function getLearnedCount() {
+  const p = loadProgress();
+  return Object.values(p).filter(v => v).length;
+}
+
+function cardId(card) { return card.cat + '::' + card.q.substring(0, 40); }
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildFilterChips();
+  renderCard();
+  updateGlobalProgress();
+  buildServicesView();
+  buildRulesView();
+  buildConceptsView();
+  setupSwipe();
+});
+
+function buildFilterChips() {
+  const cats = ['all', ...new Set(FLASHCARDS.map(c => c.cat))];
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = cats.map(c => `
+    <div class="filter-chip ${c === 'all' ? 'active' : ''}" onclick="setCategory('${c}')">
+      ${c === 'all' ? 'Todas' : c}
+    </div>
+  `).join('');
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  document.querySelectorAll('.filter-chip').forEach(el => {
+    el.classList.toggle('active', el.textContent.trim() === (cat === 'all' ? 'Todas' : cat));
+  });
+  deck = cat === 'all' ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.cat === cat);
+  currentIdx = 0;
+  sessionPass = 0;
+  sessionFail = 0;
+  marked.clear();
+  failedCards = [];
+  isReviewMode = false;
+  hideScore();
+  renderCard();
+}
+
+function renderCard() {
+  if (deck.length === 0) return;
+  const card = deck[currentIdx];
+  const inner = document.getElementById('cardInner');
+  inner.classList.remove('flipped');
+  isFlipped = false;
+
+  document.getElementById('currentCat').textContent = card.cat;
+  document.getElementById('cardCounter').textContent = `${currentIdx + 1}/${deck.length}`;
+  document.getElementById('cardQ').textContent = card.q;
+
+  // Format answer
+  const a = document.getElementById('cardA');
+  const formatted = card.a
+    .replace(/\n/g, '<br>')
+    .replace(/✅/g, '<strong>✅</strong>')
+    .replace(/❌/g, '<span style="color:#ef5350">❌</span>')
+    .replace(/•\s/g, '<span style="color:var(--aws-orange)">•</span> ')
+    .replace(/Pista:/g, '<span style="color:var(--accent2);font-style:italic">💡 Pista:</span>');
+  a.innerHTML = formatted;
+
+  updateSessionStats();
+}
+
+function flipCard() {
+  const inner = document.getElementById('cardInner');
+  isFlipped = !isFlipped;
+  inner.classList.toggle('flipped', isFlipped);
+}
+
+function markCard(knew) {
+  const card = deck[currentIdx];
+  const id = cardId(card);
+
+  if (!marked.has(id)) {
+    marked.add(id);
+    if (knew) { sessionPass++; }
+    else {
+      sessionFail++;
+      failedCards.push(card);
+    }
+    saveProgress(id, knew);
+    updateGlobalProgress();
+    updateSessionStats();
+    showToast(knew ? '✓ Marcada como aprendida' : '✗ Guardada para repasar');
+  }
+
+  // Auto-advance
+  setTimeout(() => {
+    if (currentIdx < deck.length - 1) {
+      currentIdx++;
+      renderCard();
+    } else {
+      showScore();
+    }
+  }, 300);
+}
+
+function nextCard() {
+  if (currentIdx < deck.length - 1) {
+    currentIdx++;
+    renderCard();
+  } else {
+    showScore();
+  }
+}
+
+function prevCard() {
+  if (currentIdx > 0) {
+    currentIdx--;
+    renderCard();
+  }
+}
+
+function updateSessionStats() {
+  const total = deck.length;
+  const done = marked.size;
+  const remain = total - done;
+  document.getElementById('statPass').textContent = sessionPass;
+  document.getElementById('statFail').textContent = sessionFail;
+  document.getElementById('statRemain').textContent = `${remain} restantes`;
+  const pct = total > 0 ? (done / total) * 100 : 0;
+  document.getElementById('sessionBar').style.width = pct + '%';
+}
+
+function updateGlobalProgress() {
+  const learned = getLearnedCount();
+  document.getElementById('gpLearned').textContent = learned;
+  document.getElementById('gpTotal').textContent = FLASHCARDS.length;
+}
+
+function showScore() {
+  const total = marked.size;
+  const pct = total > 0 ? Math.round((sessionPass / total) * 100) : 0;
+  document.getElementById('scorePct').textContent = pct + '%';
+  document.getElementById('scorePass').textContent = sessionPass;
+  document.getElementById('scoreFail').textContent = sessionFail;
+  document.getElementById('scoreTotal').textContent = total;
+  document.getElementById('scoreScreen').classList.add('show');
+}
+
+function hideScore() {
+  document.getElementById('scoreScreen').classList.remove('show');
+}
+
+function restartSession() {
+  deck = activeCategory === 'all' ? [...FLASHCARDS] : FLASHCARDS.filter(c => c.cat === activeCategory);
+  currentIdx = 0;
+  sessionPass = 0;
+  sessionFail = 0;
+  marked.clear();
+  failedCards = [];
+  hideScore();
+  renderCard();
+}
+
+function reviewFailed() {
+  if (failedCards.length === 0) {
+    showToast('¡No hay fallidas! 🎉');
+    hideScore();
+    return;
+  }
+  deck = [...failedCards];
+  currentIdx = 0;
+  sessionPass = 0;
+  sessionFail = 0;
+  marked.clear();
+  failedCards = [];
+  isReviewMode = true;
+  hideScore();
+  renderCard();
+}
+
+// ══════════════════════════════════════════════════════════
+// SWIPE
+// ══════════════════════════════════════════════════════════
+function setupSwipe() {
+  const scene = document.getElementById('cardScene');
+  let startX = 0, startY = 0, isSwiping = false;
+
+  scene.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isSwiping = false;
+  }, { passive: true });
+
+  scene.addEventListener('touchmove', e => {
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 20) {
+      isSwiping = true;
+      if (isFlipped) {
+        document.getElementById('swipeLeft').style.opacity = dx < 0 ? Math.min(Math.abs(dx) / 80, 0.8) : 0;
+        document.getElementById('swipeRight').style.opacity = dx > 0 ? Math.min(dx / 80, 0.8) : 0;
+      }
+    }
+  }, { passive: true });
+
+  scene.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    document.getElementById('swipeLeft').style.opacity = 0;
+    document.getElementById('swipeRight').style.opacity = 0;
+
+    if (isSwiping && Math.abs(dx) > 60 && isFlipped) {
+      markCard(dx > 0);
+    } else if (!isSwiping) {
+      flipCard();
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// SERVICES VIEW
+// ══════════════════════════════════════════════════════════
+function buildServicesView() {
+  const cats = [...new Set(SERVICES.map(s => s.cat))];
+  const container = document.getElementById('servicesContainer');
+
+  container.innerHTML = cats.map((cat, i) => {
+    const services = SERVICES.filter(s => s.cat === cat);
+    return `
+      <div class="guide-section" data-cat="${cat}">
+        <div class="section-header" onclick="toggleSection(this)">
+          <div class="section-title">
+            <span class="section-num">${services.length}</span>
+            ${cat}
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="section-body ${i === 0 ? 'open' : ''}">
+          <table class="guide-table">
+            <thead><tr>
+              <th>Servicio</th>
+              <th>Qué hace</th>
+              <th>Keywords examen</th>
+            </tr></thead>
+            <tbody>
+              ${services.map(s => `
+                <tr>
+                  <td class="service-name">${s.name}</td>
+                  <td>${s.what}</td>
+                  <td class="kw">${s.kw}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleSection(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  body.classList.toggle('open');
+  chevron.classList.toggle('open');
+}
+
+function filterServices() {
+  const q = document.getElementById('serviceSearch').value.toLowerCase();
+  document.querySelectorAll('#servicesContainer .guide-section').forEach(sec => {
+    const rows = sec.querySelectorAll('tbody tr');
+    let anyVisible = false;
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      const match = text.includes(q);
+      row.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    sec.style.display = anyVisible || q === '' ? '' : 'none';
+    if (q && anyVisible) {
+      sec.querySelector('.section-body').classList.add('open');
+      sec.querySelector('.chevron').classList.add('open');
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// RULES VIEW
+// ══════════════════════════════════════════════════════════
+function buildRulesView() {
+  renderRules(QUICK_RULES);
+}
+
+function renderRules(rules) {
+  document.getElementById('rulesGrid').innerHTML = rules.map(([cue, answer]) => `
+    <div class="rule-row">
+      <div class="rule-cue"><em>${cue}</em></div>
+      <div class="rule-arrow">→</div>
+      <div class="rule-answer">${answer}</div>
+    </div>
+  `).join('');
+}
+
+function filterRules() {
+  const q = document.getElementById('ruleSearch').value.toLowerCase();
+  const filtered = q ? QUICK_RULES.filter(([cue, ans]) =>
+    cue.toLowerCase().includes(q) || ans.toLowerCase().includes(q)
+  ) : QUICK_RULES;
+  renderRules(filtered);
+}
+
+// ══════════════════════════════════════════════════════════
+// CONCEPTS VIEW
+// ══════════════════════════════════════════════════════════
+function buildConceptsView() {
+  const container = document.getElementById('conceptsContainer');
+  container.innerHTML = `
+    <!-- Customization -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">5</span>Customization Approaches</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body open">
+        <table class="guide-table">
+          <thead><tr><th>Método</th><th>Data</th><th>Costo</th><th>Cuándo usar</th></tr></thead>
+          <tbody>
+            <tr><td><strong>In-context learning</strong></td><td>None</td><td>Minimal</td><td>Siempre primero</td></tr>
+            <tr><td><strong>RAG</strong></td><td>Unlabeled</td><td>Low</td><td>Live data, reduce hallucinations</td></tr>
+            <tr><td><strong>Continued Pre-training</strong></td><td>Unlabeled</td><td>Medium</td><td>Domain vocabulary, medical/legal</td></tr>
+            <tr><td><strong>Fine-tuning</strong></td><td>Labeled</td><td>Medium-High</td><td>Specific task, labeled dataset</td></tr>
+            <tr><td><strong>Pre-training scratch</strong></td><td>Massive</td><td>Very High</td><td>Almost never</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Inference Parameters -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">6</span>Inference Parameters</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <table class="guide-table">
+          <thead><tr><th>Parámetro</th><th>Controla</th><th>Bajo</th><th>Alto</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Temperature</strong></td><td>Creatividad / aleatoriedad</td><td>Predecible</td><td>Creativo, diverso</td></tr>
+            <tr><td><strong>Top K</strong></td><td>Palabras candidatas por paso</td><td>Enfocado</td><td>Más diverso</td></tr>
+            <tr><td><strong>Top P</strong></td><td>Probabilidad acumulada</td><td>Conservador</td><td>Más diverso</td></tr>
+            <tr><td><strong>Response Length</strong></td><td>Longitud máxima del output</td><td>Corto</td><td>Largo</td></tr>
+            <tr><td><strong>Stop Sequences</strong></td><td>Tokens que detienen generación</td><td>—</td><td>—</td></tr>
+            <tr><td><strong>Penalties</strong></td><td>Penalizar repetición</td><td>Más repetición</td><td>Menos repetición</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Fine-tuning Methods -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">7</span>Fine-tuning Methods</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <table class="guide-table">
+          <thead><tr><th>Método</th><th>Qué hace</th><th>Característica clave</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Full Fine-tuning</strong></td><td>Updates ALL parameters</td><td>Highest cost, catastrophic forgetting risk</td></tr>
+            <tr><td><strong>PEFT</strong></td><td>Freezes weights, trains adaptor layers</td><td>Lower compute and memory cost</td></tr>
+            <tr><td><strong>LoRA</strong></td><td>Low-rank matrices, freezes original weights</td><td>Most popular PEFT technique</td></tr>
+            <tr><td><strong>ReFT</strong></td><td>Freezes base, learns on hidden representations</td><td>Most efficient</td></tr>
+            <tr><td><strong>Multitask FT</strong></td><td>Trains on multiple tasks simultaneously</td><td>Mitigates catastrophic forgetting</td></tr>
+            <tr><td><strong>Domain Adaptation</strong></td><td>Fine-tune with domain-specific data</td><td>SageMaker JumpStart</td></tr>
+            <tr><td><strong>RLHF</strong></td><td>Fine-tune with human feedback</td><td>Helpfulness, Honesty, Harmlessness</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Evaluation Metrics -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">8</span>Evaluation Metrics & Benchmarks</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <table class="guide-table">
+          <thead><tr><th>Métrica</th><th>Para qué tarea</th><th>Qué mide</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ROUGE</strong></td><td>Summarization</td><td>Quality of summaries vs. human reference</td></tr>
+            <tr><td><strong>BLEU</strong></td><td>Translation</td><td>Quality of machine translation</td></tr>
+            <tr><td><strong>BERTscore</strong></td><td>Text generation</td><td>Semantic similarity, faithfulness, hallucinations</td></tr>
+            <tr><td><strong>GLUE / SuperGLUE</strong></td><td>General NLP</td><td>Generalization across multiple NLP tasks</td></tr>
+            <tr><td><strong>MMLU</strong></td><td>Knowledge</td><td>Broad knowledge: history, math, law, science</td></tr>
+            <tr><td><strong>BIG-bench</strong></td><td>Advanced capabilities</td><td>Tasks BEYOND current model capabilities</td></tr>
+            <tr><td><strong>HELM</strong></td><td>Model transparency</td><td>Which model performs best for a given task</td></tr>
+            <tr><td><strong>MAP</strong></td><td>Object detection</td><td>Locates AND classifies multiple objects</td></tr>
+            <tr><td><strong>RMSE / MAE</strong></td><td>Regression</td><td>Prediction error magnitude</td></tr>
+            <tr><td><strong>Semantic Robustness</strong></td><td>LLM stability</td><td>Output quality with small input changes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RAG Architecture -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">4</span>RAG Architecture</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <table class="guide-table">
+          <thead><tr><th>Componente</th><th>Qué hace</th><th>AWS Service</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Vector Database</strong></td><td>Stores embeddings for semantic search</td><td>OpenSearch, Aurora, RDS+pgvector</td></tr>
+            <tr><td><strong>Retriever</strong></td><td>Searches vector DB, returns relevant docs</td><td>Knowledge Bases for Amazon Bedrock</td></tr>
+            <tr><td><strong>Generator</strong></td><td>LLM combines retrieved data + prompt</td><td>Amazon Bedrock FMs</td></tr>
+            <tr><td><strong>Grounding</strong></td><td>Anchoring responses in real data</td><td>Key benefit of RAG</td></tr>
+            <tr><td><strong>Metadata Filtering</strong></td><td>Filter by tags during retrieval</td><td>Native Bedrock KB feature</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Limitations -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">4</span>Generative AI Limitations</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <div style="margin-bottom:8px">
+          <div class="limit-grid">
+            <div class="limit-card real">
+              <div class="limit-label">✅ SÍ es limitación</div>
+              Bias — inherits and amplifies biases from training data
+            </div>
+            <div class="limit-card not">
+              <div class="limit-label">❌ NO es limitación</div>
+              Lack of scalability — GenAI is highly scalable
+            </div>
+            <div class="limit-card real">
+              <div class="limit-label">✅ SÍ es limitación</div>
+              Hallucinations — generates false info with confidence
+            </div>
+            <div class="limit-card not">
+              <div class="limit-label">❌ NO es limitación</div>
+              Can't process large datasets — LLMs are designed for large data
+            </div>
+            <div class="limit-card real">
+              <div class="limit-label">✅ SÍ es limitación</div>
+              Training cost — training FMs from scratch is extremely expensive
+            </div>
+            <div class="limit-card not">
+              <div class="limit-label">❌ NO es limitación</div>
+              Limited business use cases — GenAI has broad applicability
+            </div>
+            <div class="limit-card real">
+              <div class="limit-label">✅ SÍ es limitación</div>
+              Knowledge cutoff — no awareness of events after training date
+            </div>
+            <div class="limit-card real">
+              <div class="limit-label">✅ SÍ es limitación</div>
+              Interpretability — FMs are black boxes
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prompt Techniques -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">8</span>Prompt Engineering Techniques</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <table class="guide-table">
+          <thead><tr><th>Técnica</th><th>Qué es</th><th>Cuándo usar</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Zero-shot</strong></td><td>No examples — model generalizes from training</td><td>Simple general tasks, no examples</td></tr>
+            <tr><td><strong>Single-shot</strong></td><td>Exactly 1 example before the question</td><td>One example, limited data</td></tr>
+            <tr><td><strong>Few-shot</strong></td><td>2-10 examples of input/output</td><td>Few examples, format guidance</td></tr>
+            <tr><td><strong>Chain-of-thought</strong></td><td>Ask model to show step-by-step reasoning</td><td>Complex reasoning, math, break down tasks</td></tr>
+            <tr><td><strong>Tree-of-thought</strong></td><td>Each step branches into multiple paths</td><td>Multiple reasoning paths, complex problems</td></tr>
+            <tr><td><strong>Prompt Templates</strong></td><td>Reusable structured prompts with placeholders</td><td>Reusable, adaptable for different tasks</td></tr>
+            <tr><td><strong>Negative Prompting</strong></td><td>Explicitly exclude unwanted elements</td><td>Image generation, remove noise/artifacts</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Model Selection -->
+    <div class="guide-section">
+      <div class="section-header" onclick="toggleSection(this)">
+        <div class="section-title"><span class="section-num">7</span>Model Selection Criteria</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="section-body">
+        <table class="guide-table">
+          <thead><tr><th>Criterio</th><th>Qué evaluar</th><th>Tradeoff</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost</strong></td><td>Training + inference + storage</td><td>Higher accuracy = higher cost</td></tr>
+            <tr><td><strong>Latency</strong></td><td>Speed of completions</td><td>Complex models = accurate but slower</td></tr>
+            <tr><td><strong>Modality</strong></td><td>Text, image, audio, video</td><td>Unimodal vs multimodal</td></tr>
+            <tr><td><strong>Model Size</strong></td><td>Parameters, layers, operations</td><td>Larger = more accurate, more expensive</td></tr>
+            <tr><td><strong>Interpretability</strong></td><td>Can you explain WHY the model predicted?</td><td>FMs are black boxes — use linear regression if needed</td></tr>
+            <tr><td><strong>Multilingual</strong></td><td>Languages supported</td><td>Choose models trained on relevant languages</td></tr>
+            <tr><td><strong>Bias</strong></td><td>Training data fairness</td><td>Always audit before selecting</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════
+function switchView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+</script>
+</body>
+</html>
